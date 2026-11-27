@@ -12,11 +12,18 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('products', function (Blueprint $table) {
-            $table->id();
+            $table->uuid('id')->primary();
             $table->string('nama_produk');
+            $table->string('kategori')->nullable();
             $table->text('deskripsi')->nullable();
             $table->decimal('harga', 12, 2);
-            $table->integer('stok');
+            $table->integer('stok')->default(0);
+            $table->string('gambar')->nullable();
+            $table->string('material_frame')->nullable();
+            $table->string('teknologi_lensa')->nullable();
+            $table->string('bobot_frame')->nullable();
+            $table->string('bonus_kelengkapan')->nullable(); // Optional, e.g. Free Hardcase & Lap Microfiber
+            $table->string('garansi')->nullable();
             $table->timestamps();
         });
     }

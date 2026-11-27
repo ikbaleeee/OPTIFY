@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@yield('title', 'OPTIFY — Executive Owner Dashboard')</title>
+    <meta name="robots" content="noindex, nofollow">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Syne:wght@700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Vite Styles & Scripts -->
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .font-display {
+            font-family: 'Syne', sans-serif;
+            letter-spacing: -0.02em;
+        }
+    </style>
+</head>
+<body class="bg-[#0b0d11] text-slate-100 antialiased selection:bg-amber-400 selection:text-black min-h-screen flex flex-col justify-between">
+
+    <!-- Dedicated Owner Top Navigation Header -->
+    <header class="sticky top-0 z-50 backdrop-blur-md bg-[#0e1014]/90 border-b border-white/10 transition-all duration-300" id="ownerNavbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            
+            <!-- Brand Logo -->
+            <a href="{{ route('owner.dashboard') }}" class="flex items-center gap-2 group">
+                <span class="font-display text-2xl font-black tracking-widest text-white group-hover:text-amber-400 transition-colors">
+                    OPTIFY
+                </span>
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+            </a>
+
+            <!-- Dedicated Owner Feature Navigation (Clean text, same font & spacing as requested) -->
+            <nav class="hidden md:flex items-center space-x-7 text-xs font-semibold tracking-widest uppercase text-neutral-300">
+                <a href="#section-revenue" class="hover:text-white transition-colors text-amber-400 font-bold">
+                    Total Pendapatan
+                </a>
+                <a href="#section-sales" class="hover:text-white transition-colors">
+                    Data Penjualan
+                </a>
+                <a href="#section-transactions" class="hover:text-white transition-colors">
+                    Laporan Transaksi
+                </a>
+                <a href="#section-stock" class="hover:text-white transition-colors">
+                    Kondisi Stok
+                </a>
+                <a href="#section-orders" class="hover:text-white transition-colors">
+                    Data Pesanan
+                </a>
+            </nav>
+
+            <!-- Actions Right (Owner Profile & Logout) -->
+            <div class="flex items-center space-x-3">
+                <div class="hidden sm:flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-xs font-medium text-amber-300">
+                    <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                    <span class="font-bold">Owner: {{ Auth::user()->name }}</span>
+                </div>
+
+                <form action="{{ route('logout') }}" method="POST" class="inline">
+                    @csrf
+                    <button type="submit" class="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-white text-black text-xs font-bold tracking-wider uppercase hover:bg-neutral-200 transition-all duration-200 transform hover:scale-105 shadow-lg">
+                        Logout
+                    </button>
+                </form>
+
+                <!-- Mobile Hamburger Toggle -->
+                <button type="button" onclick="toggleOwnerMenu()" class="md:hidden p-2 text-neutral-300 hover:text-white focus:outline-none">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Drawer (Owner Only) -->
+        <div id="ownerMobileMenu" class="hidden md:hidden border-t border-white/10 bg-[#0e1014] px-4 pt-3 pb-6 space-y-3">
+            <a href="#section-revenue" class="block py-2 text-sm uppercase tracking-wider text-neutral-200 hover:text-amber-400">Total Pendapatan</a>
+            <a href="#section-sales" class="block py-2 text-sm uppercase tracking-wider text-neutral-200 hover:text-amber-400">Data Penjualan</a>
+            <a href="#section-transactions" class="block py-2 text-sm uppercase tracking-wider text-neutral-200 hover:text-amber-400">Laporan Transaksi</a>
+            <a href="#section-stock" class="block py-2 text-sm uppercase tracking-wider text-neutral-200 hover:text-amber-400">Kondisi Stok</a>
+            <a href="#section-orders" class="block py-2 text-sm uppercase tracking-wider text-neutral-200 hover:text-amber-400">Data Pesanan</a>
+            <div class="pt-3 border-t border-white/10">
+                <form action="{{ route('logout') }}" method="POST">
+                    @csrf
+                    <button type="submit" class="w-full py-2.5 rounded-full bg-white text-black font-extrabold text-xs uppercase tracking-wider text-center hover:bg-neutral-200">
+                        Logout
+                    </button>
+                </form>
+            </div>
+        </div>
+    </header>
+
+    <!-- Global Flash Notifications -->
+    @if(session('success'))
+        <div id="flashSuccess" class="bg-emerald-500/90 text-white py-3 px-4 text-xs font-semibold tracking-wide text-center sticky top-20 z-40 backdrop-blur-md shadow-lg flex items-center justify-center gap-2">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+            <span>{{ session('success') }}</span>
+            <button onclick="document.getElementById('flashSuccess').remove()" class="ml-4 opacity-75 hover:opacity-100">&times;</button>
+        </div>
+    @endif
+
+    @if(session('warning'))
+        <div id="flashWarning" class="bg-amber-500/90 text-black py-3 px-4 text-xs font-bold tracking-wide text-center sticky top-20 z-40 backdrop-blur-md shadow-lg flex items-center justify-center gap-2">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+            <span>{{ session('warning') }}</span>
+            <button onclick="document.getElementById('flashWarning').remove()" class="ml-4 opacity-75 hover:opacity-100">&times;</button>
+        </div>
+    @endif
+
+    <!-- Main Content -->
+    <main class="flex-grow">
+        @yield('content')
+    </main>
+
+    <!-- Dedicated Owner Footer -->
+    <footer class="bg-black border-t border-white/10 text-neutral-500 py-8 mt-auto text-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-2">
+                <span class="font-display font-black tracking-widest text-white">OPTIFY</span>
+                <span class="text-neutral-600">•</span>
+                <span class="text-amber-400 font-semibold uppercase tracking-wider text-[11px]">Executive Owner Board</span>
+                <span class="text-neutral-600">•</span>
+                <span class="font-mono text-[10px] text-neutral-400">PostgreSQL (optify_db)</span>
+            </div>
+
+            <div class="flex items-center gap-6 text-[11px] font-semibold text-neutral-400">
+                <a href="#section-revenue" class="hover:text-amber-400 transition-colors">Total Pendapatan</a>
+                <a href="#section-sales" class="hover:text-amber-400 transition-colors">Data Penjualan</a>
+                <a href="#section-transactions" class="hover:text-amber-400 transition-colors">Laporan Transaksi</a>
+                <a href="#section-stock" class="hover:text-amber-400 transition-colors">Kondisi Stok</a>
+                <a href="#section-orders" class="hover:text-amber-400 transition-colors">Data Pesanan</a>
+            </div>
+
+            <div class="text-[10px] text-neutral-500">
+                &copy; {{ date('Y') }} OPTIFY Eyewear Inc. Executive Access Only.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        function toggleOwnerMenu() {
+            const menu = document.getElementById('ownerMobileMenu');
+            menu.classList.toggle('hidden');
+        }
+    </script>
+</body>
+</html>
