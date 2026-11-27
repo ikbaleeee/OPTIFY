@@ -398,11 +398,23 @@
                 </div>
 
                 @if($order->payment && $order->payment->status_pembayaran === 'lunas')
-                    <div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-300 space-y-1">
-                        <div class="font-bold">✓ Pembayaran Anda telah dicek & diverifikasi lunas oleh staf Optify.</div>
-                        <div class="text-[11px] text-emerald-400">
+                    <div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-300 space-y-2">
+                        <div class="flex items-center gap-2 font-bold">
+                            <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                            <span>Pembayaran Anda telah diverifikasi lunas oleh staf Optify.</span>
+                        </div>
+                        <div class="text-[11px] text-emerald-400/90 leading-relaxed">
                             Diverifikasi pada: {{ $order->payment->tanggal_pembayaran ? $order->payment->tanggal_pembayaran->format('d F Y') : now()->format('d F Y') }}. Kacamata Anda sedang dalam penyiapan paket & pengiriman kurir.
                         </div>
+                        @if($order->payment->bukti_transfer_url)
+                            <div class="pt-2 border-t border-emerald-500/20 flex items-center justify-between">
+                                <span class="text-[11px] text-neutral-400">Struk Pembayaran:</span>
+                                <a href="{{ $order->payment->bukti_transfer_url }}" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 font-semibold text-[11px] transition-all">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                    Lihat Struk
+                                </a>
+                            </div>
+                        @endif
                     </div>
                 @else
                     <!-- Unpaid Instructions -->
@@ -417,19 +429,125 @@
                             </div>
                             <span class="text-[10px] font-bold text-neutral-400">A.N. PT OPTIFY VISION</span>
                         </div>
-                        <div class="text-[11px] text-neutral-400 leading-relaxed bg-white/5 p-3 rounded-lg border border-white/5">
-                            ℹ️ <strong class="text-neutral-200">Catatan Verifikasi Staf:</strong> Customer tidak perlu menyelesaikan pembayaran sendiri secara otomatis. Setelah transfer dilakukan, tim staf operasional Optify akan memeriksa mutasi bank dan mengubah status menjadi <strong>Lunas</strong>.
-                        </div>
                     </div>
 
-                    <!-- Customer Ping / Notification to Staff -->
-                    <form action="{{ route('customer.orders.pay', $order->id) }}" method="POST">
-                        @csrf
-                        <button type="submit" class="w-full py-3.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white font-extrabold text-xs uppercase tracking-widest transition-all flex items-center justify-center gap-2">
-                            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-                            <span>Saya Sudah Transfer (Kirim Notifikasi ke Staf)</span>
-                        </button>
-                    </form>
+                    @if($order->payment && $order->payment->hasBuktiTransfer())
+                        <!-- Receipt Already Uploaded Card -->
+                        <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs space-y-3">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2 text-amber-300 font-bold">
+                                    <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                    <span>Struk Transfer Telah Terkirim</span>
+                                </div>
+                                <span class="text-[10px] px-2 py-0.5 rounded bg-amber-400/20 text-amber-300 font-mono">Sedang Diverifikasi</span>
+                            </div>
+
+                            <div class="flex items-center gap-4 bg-black/40 p-3 rounded-lg border border-white/5">
+                                <a href="{{ $order->payment->bukti_transfer_url }}" target="_blank" class="w-16 h-16 rounded-lg bg-neutral-950 border border-white/10 overflow-hidden shrink-0 group relative block">
+                                    <img src="{{ $order->payment->bukti_transfer_url }}" alt="Struk Transfer" class="w-full h-full object-cover group-hover:scale-110 transition-transform">
+                                    <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                                    </div>
+                                </a>
+                                <div class="space-y-1">
+                                    <div class="text-[11px] text-neutral-300 font-semibold">Tangkapan Layar / Foto Struk</div>
+                                    @if($order->payment->catatan_transfer)
+                                        <div class="text-[10px] text-neutral-400 italic">"{{ $order->payment->catatan_transfer }}"</div>
+                                    @endif
+                                    <a href="{{ $order->payment->bukti_transfer_url }}" target="_blank" class="text-amber-400 hover:text-amber-300 text-[11px] font-bold inline-flex items-center gap-1 underline underline-offset-2">
+                                        Buka Gambar Ukuran Penuh &rarr;
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div class="text-[11px] text-neutral-400">
+                                ℹ️ Tim staf operasional Optify sedang memeriksa mutasi rekening. Anda tidak perlu mengunggah ulang kecuali struk yang dikirimkan salah.
+                            </div>
+
+                            <button type="button" 
+                                    onclick="document.getElementById('formReuploadReceipt').classList.toggle('hidden')" 
+                                    class="text-[11px] text-neutral-400 hover:text-white underline underline-offset-2 transition-colors">
+                                Perlu ganti atau unggah ulang struk baru?
+                            </button>
+                        </div>
+                    @endif
+
+                    <!-- Upload Form (Always visible if no receipt, or toggled if re-uploading) -->
+                    <div id="formReuploadReceipt" class="{{ $order->payment && $order->payment->hasBuktiTransfer() ? 'hidden' : '' }} p-4 rounded-xl bg-neutral-950 border border-white/10 space-y-4">
+                        <div class="space-y-1">
+                            <h4 class="text-xs font-bold text-white uppercase tracking-wider">
+                                Unggah Struk Bukti Transfer
+                            </h4>
+                            <p class="text-[11px] text-neutral-400">
+                                Lampirkan tangkapan layar m-banking atau foto bukti transfer ATM Anda agar staf dapat memvalidasi lebih cepat.
+                            </p>
+                        </div>
+
+                        <form action="{{ route('customer.orders.pay', $order->id) }}" method="POST" enctype="multipart/form-data" class="space-y-3">
+                            @csrf
+                            
+                            <!-- File Input with preview -->
+                            <div>
+                                <label for="receiptFileInput" class="block border-2 border-dashed border-white/20 hover:border-amber-400/50 rounded-xl p-4 text-center cursor-pointer transition-colors group bg-black/40">
+                                    <div id="receiptPreviewBox" class="hidden mb-2 flex justify-center">
+                                        <img id="receiptPreviewImg" src="" alt="Preview Struk" class="max-h-36 rounded-lg object-contain border border-white/20">
+                                    </div>
+                                    <div id="receiptPlaceholder" class="space-y-1">
+                                        <svg class="w-8 h-8 text-neutral-500 group-hover:text-amber-400 mx-auto transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                        <div class="text-xs font-bold text-neutral-300 group-hover:text-amber-400 transition-colors">
+                                            Klik untuk Memilih Foto Struk Transfer
+                                        </div>
+                                        <div class="text-[10px] text-neutral-500">
+                                            Format JPG, PNG, atau WEBP (Maksimal 5MB)
+                                        </div>
+                                    </div>
+                                    <input type="file" 
+                                           id="receiptFileInput" 
+                                           name="bukti_transfer" 
+                                           accept="image/jpeg,image/png,image/jpg,image/webp" 
+                                           required 
+                                           class="hidden" 
+                                           onchange="previewReceiptImage(this)">
+                                </label>
+                                @error('bukti_transfer')
+                                    <p class="text-[11px] text-red-400 mt-1 font-medium">{{ $message }}</p>
+                                @enderror
+                            </div>
+
+                            <!-- Optional Note -->
+                            <div>
+                                <label for="catatan_transfer" class="block text-[10px] font-bold uppercase tracking-wider text-neutral-400 mb-1">
+                                    Catatan Pengirim (Opsional)
+                                </label>
+                                <input type="text" 
+                                       id="catatan_transfer" 
+                                       name="catatan_transfer" 
+                                       placeholder="Contoh: Transfer via BCA a.n. Budi Santoso" 
+                                       maxlength="255"
+                                       class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/10 text-white placeholder-neutral-500 text-xs focus:outline-none focus:border-amber-400 transition-all">
+                            </div>
+
+                            <!-- Submit Button -->
+                            <button type="submit" class="w-full py-3 rounded-full bg-amber-400 hover:bg-amber-300 text-black font-extrabold text-xs uppercase tracking-widest transition-all flex items-center justify-center gap-2 shadow-lg">
+                                <svg class="w-4 h-4 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                                <span>Kirim Struk Bukti Transfer</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <script>
+                        function previewReceiptImage(input) {
+                            if (input.files && input.files[0]) {
+                                const reader = new FileReader();
+                                reader.onload = function(e) {
+                                    document.getElementById('receiptPreviewImg').src = e.target.result;
+                                    document.getElementById('receiptPreviewBox').classList.remove('hidden');
+                                    document.getElementById('receiptPlaceholder').classList.add('hidden');
+                                };
+                                reader.readAsDataURL(input.files[0]);
+                            }
+                        }
+                    </script>
                 @endif
             </div>
 

@@ -9,6 +9,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\File;
 
 class CustomerController extends Controller
 {
@@ -77,7 +78,7 @@ class CustomerController extends Controller
     }
 
     /**
-     * Customer notifies that they have completed the transfer.
+     * Customer uploads payment receipt / transfer slip and notifies staff.
      */
     public function pay(Request $request, string $id): RedirectResponse
     {
@@ -88,7 +89,48 @@ class CustomerController extends Controller
             abort(403);
         }
 
-        return back()->with('info', 'Pemberitahuan telah terkirim! Tim staf Optify sedang mengecek mutasi dan memverifikasi pembayaran Anda.');
+        $request->validate([
+            'bukti_transfer' => ['required', 'image', 'mimes:jpeg,png,jpg,webp', 'max:5120'],
+            'catatan_transfer' => ['nullable', 'string', 'max:255'],
+        ], [
+            'bukti_transfer.required' => 'Silakan pilih file foto struk / tangkapan layar bukti transfer Anda.',
+            'bukti_transfer.image' => 'File bukti transfer harus berupa format gambar (JPG, PNG, atau WEBP).',
+            'bukti_transfer.max' => 'Ukuran file gambar bukti transfer maksimal 5MB.',
+        ]);
+
+        $destination = public_path('uploads/payments');
+        if (! File::isDirectory($destination)) {
+            File::makeDirectory($destination, 0755, true);
+        }
+
+        // Delete old receipt file if re-uploading
+        if ($order->payment && $order->payment->bukti_transfer) {
+            $oldPath = $destination . '/' . $order->payment->bukti_transfer;
+            if (File::exists($oldPath)) {
+                File::delete($oldPath);
+            }
+        }
+
+        $file = $request->file('bukti_transfer');
+        $filename = 'pay_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+        $file->move($destination, $filename);
+
+        if ($order->payment) {
+            $order->payment->update([
+                'bukti_transfer' => $filename,
+                'catatan_transfer' => $request->input('catatan_transfer'),
+                'status_pembayaran' => 'menunggu',
+            ]);
+        }
+
+        OrderTrackingService::addCheckpoint(
+            $order,
+            'Struk Pembayaran Diunggah',
+            'Pelanggan telah mengunggah struk bukti transfer. Tim staf Optify segera memeriksa mutasi rekening dan memverifikasi pesanan.',
+            'payment'
+        );
+
+        return back()->with('success', 'Struk bukti transfer berhasil diunggah! Tim staf Optify sedang mengecek mutasi dan memverifikasi pembayaran Anda.');
     }
 
     /**

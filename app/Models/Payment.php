@@ -20,6 +20,8 @@ class Payment extends Model
         'metode_pembayaran',
         'jumlah_bayar',
         'status_pembayaran',
+        'bukti_transfer',
+        'catatan_transfer',
         'tanggal_pembayaran',
     ];
 
@@ -36,5 +38,19 @@ class Payment extends Model
     public function getFormattedJumlahAttribute(): string
     {
         return 'Rp ' . number_format((float) $this->jumlah_bayar, 0, ',', '.');
+    }
+
+    public function getBuktiTransferUrlAttribute(): ?string
+    {
+        if ($this->bukti_transfer && file_exists(public_path('uploads/payments/' . $this->bukti_transfer))) {
+            return asset('uploads/payments/' . $this->bukti_transfer);
+        }
+
+        return null;
+    }
+
+    public function hasBuktiTransfer(): bool
+    {
+        return ! empty($this->bukti_transfer) && file_exists(public_path('uploads/payments/' . $this->bukti_transfer));
     }
 }

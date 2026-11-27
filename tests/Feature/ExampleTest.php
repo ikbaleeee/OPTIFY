@@ -7,6 +7,8 @@ use App\Models\Payment;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
@@ -912,5 +914,83 @@ class ExampleTest extends TestCase
         $dashboard->assertSee('Data Pesanan Pelanggan');
         $dashboard->assertSee('ORDER MONITORING');
         $dashboard->assertSee('VIP Client');
+    }
+
+    /**
+     * Test customer can upload proof of payment (receipt/struk) and admin can view and verify it.
+     */
+    public function test_customer_can_upload_payment_receipt_and_admin_can_view_and_verify_it(): void
+    {
+        $customer = User::create([
+            'name' => 'Doni Pembeli',
+            'email' => 'doni_struk@test.com',
+            'password' => Hash::make('password'),
+            'role' => 'customer',
+        ]);
+
+        $admin = User::create([
+            'name' => 'Admin Verifikasi Struk',
+            'email' => 'admin_struk@test.com',
+            'password' => Hash::make('password'),
+            'role' => 'admin',
+        ]);
+
+        $order = Order::create([
+            'user_id' => $customer->id,
+            'tanggal_pesanan' => now()->toDateString(),
+            'total_harga' => 1250000,
+            'status' => 'menunggu',
+        ]);
+
+        $payment = Payment::create([
+            'order_id' => $order->id,
+            'metode_pembayaran' => 'Transfer Bank BCA',
+            'jumlah_bayar' => 1250000,
+            'status_pembayaran' => 'menunggu',
+        ]);
+
+        // 1. Customer uploads receipt image
+        $receiptFile = UploadedFile::fake()->image('struk_transfer_bca.jpg', 600, 800);
+        $response = $this->actingAs($customer)->post('/customer/orders/' . $order->id . '/pay', [
+            'bukti_transfer' => $receiptFile,
+            'catatan_transfer' => 'Transfer via BCA KlikPay a.n. Doni',
+        ]);
+
+        $response->assertSessionHas('success');
+
+        // Check payment record updated
+        $freshPayment = $payment->fresh();
+        $this->assertNotNull($freshPayment->bukti_transfer);
+        $this->assertEquals('Transfer via BCA KlikPay a.n. Doni', $freshPayment->catatan_transfer);
+
+        // Check file exists in public/uploads/payments
+        $uploadedFilePath = public_path('uploads/payments/' . $freshPayment->bukti_transfer);
+        $this->assertTrue(File::exists($uploadedFilePath));
+
+        // 2. Customer view shows uploaded receipt status
+        $orderPage = $this->actingAs($customer)->get('/customer/orders/' . $order->id);
+        $orderPage->assertStatus(200);
+        $orderPage->assertSee('Struk Transfer Telah Terkirim');
+        $orderPage->assertSee('Transfer via BCA KlikPay a.n. Doni');
+
+        // 3. Admin dashboard shows pending payment with receipt thumbnail and Cek Struk button
+        $adminDashboard = $this->actingAs($admin)->get('/admin/dashboard');
+        $adminDashboard->assertStatus(200);
+        $adminDashboard->assertSee('Struk Terlampir');
+        $adminDashboard->assertSee('Cek Struk');
+        $adminDashboard->assertSee('Transfer via BCA KlikPay a.n. Doni');
+
+        // 4. Admin confirms payment to lunas
+        $this->actingAs($admin)->post('/admin/payments/' . $payment->id . '/status', [
+            'status_pembayaran' => 'lunas',
+        ]);
+
+        $this->assertEquals('lunas', $payment->fresh()->status_pembayaran);
+        $this->assertEquals('diproses', $order->fresh()->status);
+
+        // Clean up uploaded test file
+        if (File::exists($uploadedFilePath)) {
+            File::delete($uploadedFilePath);
+        }
     }
 }

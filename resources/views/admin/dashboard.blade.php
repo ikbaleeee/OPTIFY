@@ -482,6 +482,37 @@
                             <div><strong class="text-neutral-400">Payment ID:</strong> <span class="font-mono text-[9px] text-neutral-500">{{ substr($p->id, 0, 18) }}...</span></div>
                         </div>
 
+                        <!-- Struk Bukti Transfer Preview / Status -->
+                        @if($p->hasBuktiTransfer())
+                            <div class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-between gap-3">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <img src="{{ $p->bukti_transfer_url }}" alt="Struk" class="w-10 h-10 rounded-lg object-cover bg-neutral-950 border border-white/10 shrink-0">
+                                    <div class="min-w-0">
+                                        <div class="text-[10px] font-bold text-amber-300 uppercase tracking-wider flex items-center gap-1">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+                                            Struk Terlampir
+                                        </div>
+                                        @if($p->catatan_transfer)
+                                            <div class="text-[10px] text-neutral-400 truncate max-w-[150px]">"{{ $p->catatan_transfer }}"</div>
+                                        @else
+                                            <div class="text-[10px] text-neutral-500">Siap diperiksa</div>
+                                        @endif
+                                    </div>
+                                </div>
+                                <button type="button" 
+                                        onclick="openReceiptModal('{{ $p->bukti_transfer_url }}', '{{ $p->order->short_id ?? substr($p->order_id, 0, 8) }}', '{{ addslashes($p->order->user->name ?? 'Customer') }}', '{{ $p->formatted_jumlah }}', '{{ addslashes($p->catatan_transfer ?? '') }}', '{{ route('admin.payments.status', $p->id) }}')" 
+                                        class="px-2.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-black font-extrabold text-[10px] uppercase tracking-wider shrink-0 transition-all flex items-center gap-1">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                                    Cek Struk
+                                </button>
+                            </div>
+                        @else
+                            <div class="p-2 rounded-xl bg-neutral-950/80 border border-white/5 text-[10px] text-neutral-500 flex items-center gap-1.5">
+                                <span class="text-neutral-400">⏳</span>
+                                <span>Customer belum mengunggah foto struk transfer.</span>
+                            </div>
+                        @endif
+
                         <div class="grid grid-cols-2 gap-2 pt-1">
                             <form action="{{ route('admin.payments.status', $p->id) }}" method="POST">
                                 @csrf
@@ -802,7 +833,73 @@
     </div>
 </div>
 
+<!-- Modal: Lihat Struk Bukti Transfer (Admin Zoom & Verifikasi) -->
+<div id="modalViewReceipt" class="fixed inset-0 z-50 hidden bg-black/90 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-neutral-900 border border-white/20 rounded-3xl max-w-xl w-full p-6 sm:p-7 shadow-2xl relative my-8 space-y-4">
+        <button onclick="document.getElementById('modalViewReceipt').classList.add('hidden')" class="absolute top-5 right-5 text-neutral-400 hover:text-white">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+
+        <div class="space-y-1">
+            <span class="text-[10px] font-bold uppercase tracking-widest text-amber-400">VERIFIKASI BUKTI TRANSFER</span>
+            <h3 id="receiptModalTitle" class="font-display text-xl font-black text-white uppercase tracking-tight">
+                Struk Pesanan
+            </h3>
+            <p id="receiptModalCustomer" class="text-xs text-neutral-400">
+                Pengirim & Total Transfer
+            </p>
+        </div>
+
+        <!-- Receipt Image Container -->
+        <div class="rounded-2xl bg-black border border-white/10 overflow-hidden flex items-center justify-center min-h-[250px] max-h-[420px] p-2">
+            <img id="receiptModalImage" src="" alt="Struk Transfer" class="max-h-[400px] w-auto max-w-full object-contain rounded-xl">
+        </div>
+
+        <!-- Note from customer -->
+        <div id="receiptModalNoteBox" class="p-3 rounded-xl bg-neutral-950 border border-white/10 text-xs text-neutral-300">
+            <span class="text-[10px] text-neutral-500 uppercase font-bold block mb-0.5">Catatan Customer:</span>
+            <span id="receiptModalNote" class="italic text-white"></span>
+        </div>
+
+        <!-- Quick Actions inside Modal -->
+        <div class="grid grid-cols-2 gap-3 pt-2">
+            <form id="receiptConfirmForm" action="" method="POST">
+                @csrf
+                <input type="hidden" name="status_pembayaran" value="lunas">
+                <button type="submit" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold text-xs uppercase tracking-wider transition-all shadow-lg flex items-center justify-center gap-1.5">
+                    ✓ Konfirmasi LUNAS
+                </button>
+            </form>
+            <form id="receiptRejectForm" action="" method="POST" onsubmit="return confirm('Tolak pembayaran ini?')">
+                @csrf
+                <input type="hidden" name="status_pembayaran" value="ditolak">
+                <button type="submit" class="w-full py-3 rounded-xl bg-red-500/20 hover:bg-red-500/30 text-red-300 font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-1.5">
+                    ✕ Tolak Bukti
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
 <script>
+    function openReceiptModal(imageUrl, shortId, customerName, total, note, actionUrl) {
+        document.getElementById('receiptModalTitle').innerText = `Struk Pesanan #${shortId}`;
+        document.getElementById('receiptModalCustomer').innerText = `Pelanggan: ${customerName} • Total Tagihan: ${total}`;
+        document.getElementById('receiptModalImage').src = imageUrl;
+
+        const noteBox = document.getElementById('receiptModalNoteBox');
+        if (note && note.trim().length > 0) {
+            document.getElementById('receiptModalNote').innerText = `"${note}"`;
+            noteBox.classList.remove('hidden');
+        } else {
+            noteBox.classList.add('hidden');
+        }
+
+        document.getElementById('receiptConfirmForm').action = actionUrl;
+        document.getElementById('receiptRejectForm').action = actionUrl;
+        document.getElementById('modalViewReceipt').classList.remove('hidden');
+    }
+
     function openShipModal(orderId, shortId, courier, tracking) {
         const form = document.getElementById('formShipOrder');
         form.action = `/admin/orders/${orderId}/ship`;
