@@ -28,18 +28,18 @@
 
     <!-- Dedicated Owner Top Navigation Header -->
     <header class="sticky top-0 z-50 backdrop-blur-md bg-[#0e1014]/90 border-b border-white/10 transition-all duration-300" id="ownerNavbar">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
             
             <!-- Brand Logo -->
-            <a href="{{ route('owner.dashboard') }}" class="flex items-center gap-2 group">
-                <span class="font-display text-2xl font-black tracking-widest text-white group-hover:text-amber-400 transition-colors">
+            <a href="{{ route('owner.dashboard') }}" class="flex items-center gap-2 shrink-0 group">
+                <span class="font-display text-xl font-black tracking-widest text-white group-hover:text-amber-400 transition-colors">
                     OPTIFY
                 </span>
                 <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
             </a>
 
-            <!-- Dedicated Owner Feature Navigation (Clean text, same font & spacing as requested) -->
-            <nav class="hidden md:flex items-center space-x-7 text-xs font-semibold tracking-widest uppercase text-neutral-300">
+            <!-- Dedicated Owner Feature Navigation (Clean uppercase, standard spacing, no icons) -->
+            <nav class="hidden md:flex items-center space-x-8 text-[11px] font-bold tracking-widest uppercase text-neutral-300">
                 <a href="#section-revenue" class="hover:text-white transition-colors text-amber-400 font-bold">
                     Total Pendapatan
                 </a>
@@ -58,26 +58,26 @@
             </nav>
 
             <!-- Actions Right (Owner Profile & Logout) -->
-            <div class="flex items-center space-x-3">
-                <div class="hidden sm:flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-xs font-medium text-amber-300">
-                    <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                    <span class="font-bold">Owner: {{ Auth::user()->name }}</span>
+            <div class="hidden sm:flex items-center gap-3 shrink-0">
+                <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-[11px]">
+                    <span class="text-neutral-300 font-semibold">{{ Auth::user()->name }}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 font-bold text-[9px] uppercase tracking-widest">OWNER</span>
                 </div>
 
                 <form action="{{ route('logout') }}" method="POST" class="inline">
                     @csrf
-                    <button type="submit" class="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-white text-black text-xs font-bold tracking-wider uppercase hover:bg-neutral-200 transition-all duration-200 transform hover:scale-105 shadow-lg">
+                    <button type="submit" class="inline-flex items-center justify-center px-4 py-2 rounded-full bg-white text-black text-[11px] font-bold tracking-wider uppercase hover:bg-neutral-200 transition-all duration-200 hover:scale-105 shadow-md">
                         Logout
                     </button>
                 </form>
-
-                <!-- Mobile Hamburger Toggle -->
-                <button type="button" onclick="toggleOwnerMenu()" class="md:hidden p-2 text-neutral-300 hover:text-white focus:outline-none">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
-                    </svg>
-                </button>
             </div>
+
+            <!-- Mobile Hamburger Toggle -->
+            <button type="button" onclick="toggleOwnerMenu()" class="md:hidden p-2 text-neutral-300 hover:text-white focus:outline-none">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+            </button>
         </div>
 
         <!-- Mobile Menu Drawer (Owner Only) -->

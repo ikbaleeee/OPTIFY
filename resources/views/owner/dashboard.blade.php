@@ -5,42 +5,6 @@
 @section('content')
 <div class="bg-[#0b0d11] min-h-screen py-8 text-neutral-200">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-        
-        <!-- Header Banner: Owner Oversight Console -->
-        <div class="p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-amber-950/40 via-neutral-900 to-black border border-amber-500/30 flex flex-col lg:flex-row lg:items-center justify-between gap-6 shadow-2xl">
-            <div class="space-y-2">
-                <div class="flex items-center gap-2 flex-wrap">
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[10px] font-bold tracking-widest uppercase">
-                        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                        Executive Business Board
-                    </span>
-                    <span class="px-3 py-1 rounded-full bg-black/60 border border-white/10 text-neutral-400 font-mono text-[10px]">
-                        Owner ID: <span class="text-amber-400 font-bold">{{ substr(Auth::user()->id, 0, 8) }}</span>
-                    </span>
-                </div>
-                <h1 class="font-display text-3xl sm:text-4xl font-black text-white uppercase tracking-tight">
-                    Ringkasan Eksekutif Pemilik
-                </h1>
-                <p class="text-xs sm:text-sm text-neutral-400 max-w-2xl leading-relaxed">
-                    Akses pemantauan kinerja bisnis Optify: data penjualan, laporan transaksi keuangan, total pendapatan, monitoring kondisi stok, serta pengawasan data pesanan secara komprehensif.
-                </p>
-            </div>
-
-            <!-- Quick Status Timestamp -->
-            <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 bg-white/5 border border-white/10 p-4 rounded-2xl text-xs">
-                <div>
-                    <span class="text-neutral-400 block text-[10px] uppercase font-bold tracking-wider">Status Sistem</span>
-                    <span class="text-emerald-400 font-bold flex items-center gap-1.5 mt-0.5">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                        PostgreSQL Terhubung
-                    </span>
-                </div>
-                <div class="sm:border-l sm:border-white/10 sm:pl-4">
-                    <span class="text-neutral-400 block text-[10px] uppercase font-bold tracking-wider">Pembaruan Terakhir</span>
-                    <span class="text-white font-mono font-bold">{{ now()->format('d M Y, H:i') }} WIB</span>
-                </div>
-            </div>
-        </div>
 
         <!-- Section 1: Total Pendapatan (KPI Metric Cards) -->
         <div id="section-revenue" class="space-y-4">
@@ -54,8 +18,7 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <!-- Total Pendapatan Lunas -->
-                <div class="p-6 rounded-2xl bg-neutral-900/80 border border-emerald-500/30 space-y-2 shadow-lg relative overflow-hidden">
-                    <div class="absolute -right-4 -bottom-4 text-emerald-500/10 font-display text-8xl font-black pointer-events-none">Rp</div>
+                <div class="p-6 rounded-2xl bg-neutral-900/80 border border-emerald-500/30 space-y-2 shadow-lg">
                     <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block">Total Omset Bersih</span>
                     <div class="font-display text-2xl sm:text-3xl font-black text-emerald-400">
                         Rp {{ number_format($totalRevenue, 0, ',', '.') }}

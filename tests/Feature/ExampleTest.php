@@ -334,7 +334,6 @@ class ExampleTest extends TestCase
 
         $response = $this->actingAs($owner)->get('/owner/dashboard');
         $response->assertStatus(200);
-        $response->assertSee('Ringkasan Eksekutif Pemilik');
         $response->assertSee('Total Pendapatan');
         $response->assertSee('Data Penjualan');
         $response->assertSee('Laporan Transaksi');
