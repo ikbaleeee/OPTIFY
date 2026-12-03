@@ -27,6 +27,11 @@ RUN a2enmod rewrite headers \
     && printf '%s\n' '<Directory /var/www/html/public>' '    AllowOverride All' '    Require all granted' '</Directory>' 'ServerName localhost' 'SetEnvIf X-Forwarded-Proto "^https$" HTTPS=on' > /etc/apache2/conf-available/optify.conf \
     && a2enconf optify \
     && php artisan storage:link --force \
-    && chown -R www-data:www-data storage bootstrap/cache
+       && chown -R www-data:www-data storage bootstrap/cache
+
+RUN mkdir -p public/uploads/payments \
+    && chown -R www-data:www-data public/uploads/payments \
+    && chmod -R 775 public/uploads/payments
+
 EXPOSE 10000
 CMD ["apache2-foreground"]
